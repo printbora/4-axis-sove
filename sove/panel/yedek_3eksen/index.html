@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SÖVE — Kontrol Paneli</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --kart: #ffffff; --cizgi: #dde1e6; --yazi: #1c2430; --soluk: #677284;
+    --vurgu: #1f6feb; --iyi: #1a7f37; --uyari: #b35900; --kotu: #cf222e; --tel: #d1461a;
+    --mono: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1318; --kart: #171c23; --cizgi: #2a313b; --yazi: #e6e9ee; --soluk: #8b95a5;
+            --vurgu: #4c8dff; --iyi: #3fb950; --uyari: #e3a03a; --kotu: #f85149; --tel: #ff7a45; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--yazi); }
+  header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--cizgi); background: var(--kart); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 17px; margin: 0; letter-spacing: .02em; }
+  .rozet { padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: 13px; background: var(--cizgi); }
+  .rozet.Idle { background: color-mix(in srgb, var(--iyi) 18%, transparent); color: var(--iyi); }
+  .rozet.Run, .rozet.Jog, .rozet.Home { background: color-mix(in srgb, var(--vurgu) 18%, transparent); color: var(--vurgu); }
+  .rozet.Hold { background: color-mix(in srgb, var(--uyari) 20%, transparent); color: var(--uyari); }
+  .rozet.Alarm, .rozet.kopuk { background: color-mix(in srgb, var(--kotu) 18%, transparent); color: var(--kotu); }
+  .bosluk { flex: 1; }
+  body.kartsiz main { opacity: .5; }
+  .hata-serit { color: var(--kotu); font-size: 13px; }
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; padding: 16px 20px 24px; max-width: 1280px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .kart { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 10px; padding: 14px 16px; }
+  .kart h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--soluk); margin: 0 0 10px; font-weight: 600; }
+  .sutun { display: flex; flex-direction: column; gap: 16px; }
+
+  /* konum göstergesi */
+  .dro { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .eksen-kutu { border: 1px solid var(--cizgi); border-radius: 8px; padding: 10px 12px; }
+  .eksen-kutu .ad { font-weight: 700; color: var(--soluk); font-size: 13px; }
+  .eksen-kutu .cm { font: 600 34px/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+  .eksen-kutu .cm small { font-size: 15px; color: var(--soluk); font-weight: 500; }
+  .eksen-kutu .mm { font: 12px var(--mono); color: var(--soluk); }
+  .eksen-kutu.limit { border-color: var(--kotu); box-shadow: inset 0 0 0 1px var(--kotu); }
+  .durum-satir { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--soluk); }
+  .durum-satir b { color: var(--yazi); font-family: var(--mono); font-weight: 600; }
+
+  /* komut kutusu */
+  .komut { display: flex; gap: 8px; }
+  .komut input { flex: 1; font: 18px var(--mono); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--bg); color: var(--yazi); }
+  .komut input:focus { outline: 2px solid var(--vurgu); outline-offset: -1px; }
+  .ornekler { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .ornekler button { font: 12px var(--mono); padding: 3px 8px; }
+  .geri-bildirim { margin-top: 8px; font: 13px var(--mono); min-height: 1.4em; color: var(--soluk); }
+  .geri-bildirim.hata { color: var(--kotu); }
+
+  button { font: inherit; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--cizgi); background: var(--bg); color: var(--yazi); cursor: pointer; }
+  button:hover { border-color: var(--vurgu); }
+  button:active { transform: translateY(1px); }
+  button.birincil { background: var(--vurgu); border-color: var(--vurgu); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* eksen satırları */
+  .eksen-satir { display: grid; grid-template-columns: 26px 96px auto 1fr auto; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--cizgi); }
+  .eksen-satir:first-of-type { border-top: 0; }
+  .eksen-satir .ad { font-weight: 700; }
+  .eksen-satir input { width: 96px; font: 15px var(--mono); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--cizgi); background: var(--bg); color: var(--yazi); }
+  .jog { display: flex; gap: 4px; flex-wrap: wrap; }
+  .jog button { font: 13px var(--mono); padding: 5px 8px; min-width: 50px; }
+  .not { font-size: 12px; color: var(--soluk); margin-top: 8px; }
+
+  /* durdurma */
+  .acil { width: 100%; padding: 18px; font-size: 20px; font-weight: 800; letter-spacing: .04em; background: var(--kotu); border-color: var(--kotu); color: #fff; border-radius: 10px; }
+  .acil:hover { filter: brightness(1.08); border-color: var(--kotu); }
+  .ikili { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+
+  /* tel */
+  .tel-satir { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tel-satir input[type=range] { flex: 1; min-width: 140px; accent-color: var(--tel); }
+  .tel-deger { font: 600 18px var(--mono); min-width: 52px; text-align: right; }
+  .tel-durum { font-weight: 700; }
+  .tel-durum.acik { color: var(--tel); }
+  .alan { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .alan input { width: 100px; font: 15px var(--mono); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--cizgi); background: var(--bg); color: var(--yazi); }
+
+  /* iş */
+  .ilerleme { height: 8px; border-radius: 4px; background: var(--cizgi); overflow: hidden; margin-top: 10px; }
+  .ilerleme div { height: 100%; width: 0; background: var(--vurgu); transition: width .2s; }
+
+  /* günlük */
+  .log { font: 12px/1.5 var(--mono); height: 230px; overflow-y: auto; background: var(--bg); border: 1px solid var(--cizgi); border-radius: 6px; padding: 6px 8px; }
+  .log .gid { color: var(--vurgu); } .log .gel { color: var(--yazi); } .log .uy { color: var(--kotu); } .log .bil { color: var(--soluk); }
+  .log .t { color: var(--soluk); margin-right: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SÖVE · sıcak tel kontrol paneli</h1>
+  <span id="hal" class="rozet kopuk">Bağlanıyor…</span>
+  <span id="ust-hata" class="hata-serit"></span>
+  <span class="bosluk"></span>
+  <button id="kilit" title="Alarm kilidini kaldır ($X)">Kilit aç</button>
+</header>
+
+<main>
+  <div class="sutun">
+    <section class="kart">
+      <h2>Konum (iş koordinatı)</h2>
+      <div class="dro">
+        <div class="eksen-kutu" id="k-X"><div class="ad">X</div><div class="cm"><span>0.00</span> <small>cm</small></div><div class="mm">0.000 mm · makine 0.000</div></div>
+        <div class="eksen-kutu" id="k-Y"><div class="ad">Y</div><div class="cm"><span>0.00</span> <small>cm</small></div><div class="mm">0.000 mm · makine 0.000</div></div>
+        <div class="eksen-kutu" id="k-Z"><div class="ad">Z</div><div class="cm"><span>0.00</span> <small>cm</small></div><div class="mm">0.000 mm · makine 0.000</div></div>
+      </div>
+      <div class="durum-satir">
+        <span>Hız <b id="d-hiz">0</b> mm/dk</span>
+        <span>Tel <b id="d-tel">kapalı</b></span>
+        <span>Limit <b id="d-pn">—</b></span>
+      </div>
+    </section>
+
+    <section class="kart">
+      <h2>Komut</h2>
+      <div class="komut">
+        <input id="komut" autocomplete="off" spellcheck="false" placeholder="x 0 · y yi 10 yap · x +2 · tel aç 50 · dur">
+        <button class="birincil" id="gonder">Gönder</button>
+      </div>
+      <div class="ornekler" id="ornekler"></div>
+      <div class="geri-bildirim" id="geri"></div>
+      <div class="not">Sayılar <b>cm</b>'dir. İşaretsiz sayı = o konuma git (<code>x 10</code> → X 10 cm'ye). İşaretli sayı = o kadar kay (<code>x +2</code> → 2 cm ileri). <code>mm</code> yazarsanız mm olur. ↑/↓ ile önceki komutlar.</div>
+    </section>
+
+    <section class="kart">
+      <h2>Eksenler</h2>
+      <div id="eksenler"></div>
+      <div class="not">“Git” = yazılan cm değerine mutlak hareket · jog düğmeleri cm · “0 yap” = bulunulan yeri o eksenin sıfırı kabul et.</div>
+    </section>
+  </div>
+
+  <div class="sutun">
+    <section class="kart">
+      <button class="acil" id="acil">■ ACİL DURDUR</button>
+      <div class="ikili">
+        <button id="dur">❚❚ Bekle</button>
+        <button id="devam">▶ Devam</button>
+        <button id="basa">⌂ X0 Y0'a dön</button>
+      </div>
+      <div class="not">Acil durdur: hareketi anında keser ve teli kapatır. Sonrasında “Kilit aç” gerekebilir.</div>
+    </section>
+
+    <section class="kart">
+      <h2>Sıcak tel</h2>
+      <div class="tel-satir">
+        <span class="tel-durum" id="tel-durum">KAPALI</span>
+        <input type="range" id="tel-guc" min="0" max="100" step="1" value="50">
+        <span class="tel-deger" id="tel-deger">50%</span>
+      </div>
+      <div class="ikili" style="grid-template-columns: 1fr 1fr">
+        <button id="tel-ac">Teli aç</button>
+        <button id="tel-kapat">Teli kapat</button>
+      </div>
+      <div class="alan"><label for="hiz">Hareket hızı</label><input id="hiz" type="number" min="1" step="50" value="1500"><span>mm/dk</span></div>
+    </section>
+
+    <section class="kart">
+      <h2>G-code dosyası</h2>
+      <input type="file" id="dosya" accept=".nc,.gcode,.ngc,.tap,.txt">
+      <div class="ikili" style="grid-template-columns: 1fr 1fr">
+        <button class="birincil" id="is-baslat" disabled>Başlat</button>
+        <button id="is-iptal" disabled>İptal</button>
+      </div>
+      <div class="ilerleme"><div id="is-bar"></div></div>
+      <div class="not" id="is-durum">Dosya seçilmedi.</div>
+    </section>
+
+    <section class="kart">
+      <h2>Günlük</h2>
+      <div class="log" id="log"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const api = async (yol, veri) => {
+  const r = await fetch(yol, veri ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(veri) } : {});
+  return r.json();
+};
+const geriBildir = (metin, hata) => { const g = $("geri"); g.textContent = metin; g.className = "geri-bildirim" + (hata ? " hata" : ""); };
+
+// ── komut kutusu
+const gecmis = []; let gi = 0;
+async function komutGonder(metin) {
+  metin = (metin ?? $("komut").value).trim();
+  if (!metin) return;
+  gecmis.push(metin); gi = gecmis.length;
+  $("komut").value = "";
+  const r = await api("/api/komut", { metin });
+  if (r.hata) geriBildir(r.hata, true);
+  else geriBildir(r.gonderilen && r.gonderilen.length ? "→ " + r.gonderilen.join("  ·  ") : "✓ " + metin, false);
+}
+$("gonder").onclick = () => komutGonder();
+$("komut").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") komutGonder();
+  else if (e.key === "ArrowUp" && gi > 0) { gi--; $("komut").value = gecmis[gi]; e.preventDefault(); }
+  else if (e.key === "ArrowDown") { gi = Math.min(gecmis.length, gi + 1); $("komut").value = gecmis[gi] ?? ""; e.preventDefault(); }
+});
+["x 0", "y yi 10 yap", "x 5 y 12.5", "x +2", "z -1", "sıfırla", "başa dön", "tel aç 50", "tel kapat", "dur", "devam"].forEach((o) => {
+  const b = document.createElement("button"); b.textContent = o; b.onclick = () => { $("komut").value = o; $("komut").focus(); };
+  $("ornekler").appendChild(b);
+});
+
+// ── eksen satırları
+const ADIMLAR = [-10, -1, -0.1, 0.1, 1, 10];
+for (const e of "XYZ") {
+  const s = document.createElement("div"); s.className = "eksen-satir";
+  s.innerHTML = `<span class="ad">${e}</span>
+    <input type="number" step="0.1" id="hedef-${e}" placeholder="cm">
+    <button data-git="${e}">Git</button>
+    <div class="jog">${ADIMLAR.map((a) => `<button data-jog="${e}" data-cm="${a}">${a > 0 ? "+" : ""}${a}</button>`).join("")}</div>
+    <button data-sifir="${e}" title="Bulunulan yeri ${e}=0 kabul et">0 yap</button>`;
+  $("eksenler").appendChild(s);
+}
+$("eksenler").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  let r;
+  if (b.dataset.git) {
+    const e = b.dataset.git, v = $("hedef-" + e).value;
+    if (v === "") return geriBildir(`${e} için hedef cm yazın`, true);
+    r = await api("/api/git", { [e]: parseFloat(v) });
+  } else if (b.dataset.jog) {
+    r = await api("/api/jog", { eksen: b.dataset.jog, mm: parseFloat(b.dataset.cm) * 10 });
+  } else if (b.dataset.sifir) {
+    r = await api("/api/komut", { metin: "sıfırla " + b.dataset.sifir.toLowerCase() });
+  }
+  if (r && r.hata) geriBildir(r.hata, true); else if (r && r.gonderilen) geriBildir("→ " + r.gonderilen.join("  ·  "));
+});
+for (const e of "XYZ") $("hedef-" + e).addEventListener("keydown", (ev) => { if (ev.key === "Enter") document.querySelector(`[data-git="${e}"]`).click(); });
+
+// ── durdurma, tel, hız
+$("acil").onclick = () => api("/api/anlik", { tip: "acil" });
+$("dur").onclick = () => api("/api/anlik", { tip: "dur" });
+$("devam").onclick = () => api("/api/anlik", { tip: "devam" });
+$("basa").onclick = () => komutGonder("başa dön");
+$("kilit").onclick = () => komutGonder("kilit aç");
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") api("/api/anlik", { tip: "acil" }); });
+$("tel-guc").oninput = () => { $("tel-deger").textContent = $("tel-guc").value + "%"; };
+$("tel-guc").onchange = () => api("/api/ayar", { tel_guc: +$("tel-guc").value });
+$("tel-ac").onclick = () => komutGonder("tel aç " + $("tel-guc").value);
+$("tel-kapat").onclick = () => komutGonder("tel kapat");
+$("hiz").onchange = () => api("/api/ayar", { hiz: +$("hiz").value });
+
+// ── G-code dosyası
+let dosyaMetni = "", dosyaAdi = "";
+$("dosya").onchange = async () => {
+  const f = $("dosya").files[0]; if (!f) return;
+  dosyaMetni = await f.text(); dosyaAdi = f.name;
+  const n = dosyaMetni.split(/\r?\n/).filter((l) => l.replace(/\(.*?\)|;.*$/g, "").trim()).length;
+  $("is-durum").textContent = `${f.name} · ${n} komut satırı`; $("is-baslat").disabled = false;
+};
+$("is-baslat").onclick = async () => {
+  const r = await api("/api/is", { ad: dosyaAdi, metin: dosyaMetni });
+  if (r.hata) geriBildir(r.hata, true);
+};
+$("is-iptal").onclick = () => api("/api/is", { iptal: true });
+
+// ── durum sorgusu
+let sonLog = 0, hiz = null;
+const fmt = (v, n) => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(n);
+async function yenile() {
+  let d;
+  try { d = await api("/api/durum?son=" + sonLog); } catch { $("hal").textContent = "Panel sunucusu kapalı"; $("hal").className = "rozet kopuk"; return; }
+  const hal = d.bagli ? d.hal : "Bağlı değil";
+  $("hal").textContent = { Idle: "Hazır", Run: "Çalışıyor", Jog: "Jog", Hold: "Beklemede", Alarm: "ALARM", Home: "Homing", Door: "Kapı" }[hal.split(":")[0]] || hal;
+  $("hal").className = "rozet " + (d.bagli ? hal.split(":")[0] : "kopuk");
+  $("ust-hata").textContent = (!d.bagli || hal.startsWith("Alarm")) ? d.son_hata : "";
+  document.body.classList.toggle("kartsiz", !d.bagli);
+  "XYZ".split("").forEach((e, i) => {
+    const k = $("k-" + e);
+    k.querySelector(".cm span").textContent = fmt(d.wpos[i] / 10, 2);
+    k.querySelector(".mm").textContent = `${fmt(d.wpos[i], 3)} mm · makine ${fmt(d.mpos[i], 3)}`;
+    k.classList.toggle("limit", d.pn.includes(e));
+  });
+  $("d-hiz").textContent = Math.round(d.fs[0]);
+  const telAcik = d.a.includes("S");
+  $("d-tel").textContent = telAcik ? `açık · %${Math.round(d.fs[1])}` : "kapalı";
+  $("tel-durum").textContent = telAcik ? "AÇIK" : "KAPALI"; $("tel-durum").className = "tel-durum" + (telAcik ? " acik" : "");
+  $("d-pn").textContent = d.pn || "—";
+  if (hiz === null) { hiz = d.hiz; $("hiz").value = d.hiz; $("tel-guc").value = d.tel_guc; $("tel-deger").textContent = d.tel_guc + "%"; }
+  // iş
+  const is = d.is;
+  $("is-iptal").disabled = !is.aktif; $("is-baslat").disabled = is.aktif || !dosyaMetni;
+  if (is.toplam) {
+    $("is-bar").style.width = (100 * is.gonderilen / is.toplam) + "%";
+    $("is-durum").textContent = `${is.ad} · ${is.gonderilen}/${is.toplam} · ${is.sonuc}`;
+  }
+  // günlük
+  if (d.log.length) {
+    const L = $("log"), altta = L.scrollTop + L.clientHeight >= L.scrollHeight - 4;
+    for (const l of d.log) {
+      const sat = document.createElement("div");
+      const sinif = { ">": "gid", "<": "gel", "!": "uy", "i": "bil" }[l.yon];
+      sat.innerHTML = `<span class="t">${l.t}</span><span class="${sinif}"></span>`;
+      sat.lastChild.textContent = (l.yon === ">" ? "→ " : l.yon === "<" ? "← " : "") + l.m;
+      L.appendChild(sat); sonLog = l.no;
+    }
+    while (L.childElementCount > 400) L.firstChild.remove();
+    if (altta) L.scrollTop = L.scrollHeight;
+  }
+}
+setInterval(yenile, 250); yenile();
+$("komut").focus();
+</script>
+</body>
+</html>

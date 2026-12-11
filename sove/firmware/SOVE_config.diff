@@ -1,0 +1,53 @@
+--- ../indirilen/grbl-Mega-5X/grbl/config.h	2026-11-22 03:16:48.967571921 +0300
++++ grbl/config.h	2026-12-11 17:00:03.756872600 +0300
+@@ -52,22 +52,22 @@
+ // unpredictable behavior!
+ //----------------------------------------------------------------------
+ 
+-#define N_AXIS 5        // Number of axes (3 to 6)
+-#define N_AXIS_LINEAR 3 // Number of linears axis, must be <= N_AXIS
++#define N_AXIS 4        // SOVE: 4 bağımsız eksen X1, Z1, X2, Z2 (sürücü/stopper eşlemesi cpu_map.h sonunda)
++#define N_AXIS_LINEAR 4 // SOVE: dördü de doğrusal (mm)
+ 
+ // Axis indexing and names
+ #define AXIS_1 0        // Axis indexing value. Must start with 0 and be continuous.
+-#define AXIS_1_NAME 'X' // Axis names must be in X, Y, Z, A, B, C, U, V, W, D, E & H.
++#define AXIS_1_NAME 'X' // SOVE: X1 (Y sürücüsü)  · Axis names must be in X, Y, Z, A, B, C, U, V, W, D, E & H.
+ #define AXIS_2 1
+-#define AXIS_2_NAME 'Y'
++#define AXIS_2_NAME 'Z' // SOVE: Z1 (E0 sürücüsü)
+ #define AXIS_3 2
+-#define AXIS_3_NAME 'Z'
++#define AXIS_3_NAME 'U' // SOVE: X2 (X sürücüsü) — U, X'e paralel ikinci eksen
+ #if N_AXIS <3
+   #error "N_AXIS must be >= 3. N_AXIS < 3 is not implemented."
+ #endif
+ #if N_AXIS > 3
+   #define AXIS_4 3
+-  #define AXIS_4_NAME 'A' // Letter of axis number 4
++  #define AXIS_4_NAME 'W' // SOVE: Z2 (Z sürücüsü) — W, Z'ye paralel ikinci eksen
+ #endif
+ #if N_AXIS > 4
+   #define AXIS_5 4
+@@ -286,7 +286,7 @@
+ // After homing, Grbl will set by default the entire machine space into negative space, as is typical
+ // for professional CNC machines, regardless of where the limit switches are located. Uncomment this
+ // define to force Grbl to always set the machine origin at the homed location despite switch orientation.
+-// #define HOMING_FORCE_SET_ORIGIN // Uncomment to enable.
++#define HOMING_FORCE_SET_ORIGIN // SOVE: home noktası = 0, koordinatlar pozitif
+ 
+ // Number of blocks Grbl executes upon startup. These blocks are stored in EEPROM, where the size
+ // and addresses are defined in settings.h. With the current settings, up to 2 startup blocks may
+@@ -350,10 +350,10 @@
+ 
+ // Enable the following line to inverse logical behaviour (Normaly Open / Normaly Closed)
+ // of some min limit switches attached.
+-//#define INVERT_MIN_LIMIT_PIN_MASK ((1<<AXIS_1) | (1<<AXIS_2) | (1<<AXIS_3))
++#define INVERT_MIN_LIMIT_PIN_MASK (1<<AXIS_1) // SOVE: yalnız X1 stopper'ı NC (D2); Z1, X2, Z2 NO
+ // Enable the following line to inverse logical behaviour (Normaly Open / Normaly Closed)
+ // of some max limit switches attached.
+-//#define INVERT_MAX_LIMIT_PIN_MASK ((1<<AXIS_1) | (1<<AXIS_2) | (1<<AXIS_3))
++//#define INVERT_MAX_LIMIT_PIN_MASK // SOVE: max pinleri boş yedek pinler, ters çevrilmez
+ 
+ // Inverts the spindle enable pin from low-disabled/high-enabled to low-enabled/high-disabled. Useful
+ // for some pre-built electronic boards.

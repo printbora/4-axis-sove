@@ -1,0 +1,15 @@
+Eski 3D yazıcı / MKS GEN L V1.0 — yedek ve ölçümler (2026-11-20)
+Firmware : Marlin 1.1.9, derleme 27 Oca 2020, seri 250000 baud
+Kinematik: CoreXY (M114 "Count A/B")
+Sınırlar : M211 -> X 0..310  Y 0..310  Z 0..360 mm  (endstop: x_min, y_max, z_min)
+Adım/mm  : X 160 · Y 160 · Z 400  (M114 sayacıyla ölçüldü; M92/M503 firmware'de kapalı)
+Servo    : YOK (M280 Unknown command) — servo için yeniden yükleme gerekir
+Yedek    : marlin119_flash.hex  (avrdude -c wiring -p m2560 -b 115200, okuma)
+           marlin119_eeprom.hex (⚠ bootloader EEPROM okuması kaymış görünüyor; V55 başlığı 52. baytta)
+Geri yükleme: avrdude -p m2560 -c wiring -P /dev/ttyUSB0 -b 115200 -D -U flash:w:marlin119_flash.hex:i
+Not: CH340 için brltty kaldırıldı (portu kapıyordu).
+Fiziksel test: X/Y/Z 2 mm ileri-geri, üçü de gözle doğrulandı (CoreXY yönleri doğru).
+Home (G28): X->x_min (0), Y->y_max (310), Z->z_min (0); önce Z 5 mm kalkar. Z homing ~40 sn sürer.
+Reset önleme: stty -F /dev/ttyUSB0 -hupcl  (port açılınca kart reset atmaz, home bilgisi korunur; USB yeniden takılınca tekrar ver)
+Ekstrüder: koruma min 170C. Soğuk test (filamansız): M302 P1 / M83 / G1 E10 F300 / G1 E-10 F300 / M302 P0. Tabla ortası ≈ X105, Y <255 (tam ölçülmedi).
+Ekstrüder motoru ileri-geri döndü (kullanıcı gözlemi).

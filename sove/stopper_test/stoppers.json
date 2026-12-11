@@ -1,0 +1,41 @@
+{
+  "tarih": "2026-12-11T16:45:17",
+  "bosta": {
+    "D3": 1,
+    "D2": 0,
+    "D14": 1,
+    "D15": 1,
+    "D18": 1,
+    "D19": 1
+  },
+  "stopperlar": {
+    "Z1": {
+      "pin": "D15",
+      "konnektor": "Y-max",
+      "tip": "NO",
+      "bosta": 1,
+      "basili": 0
+    },
+    "Z2": {
+      "pin": "D14",
+      "konnektor": "Y-min",
+      "tip": "NO",
+      "bosta": 1,
+      "basili": 0
+    },
+    "X1": {
+      "pin": "D2",
+      "konnektor": "X-max",
+      "tip": "NC",
+      "bosta": 0,
+      "basili": 1
+    },
+    "X2": {
+      "pin": "D3",
+      "konnektor": "X-min",
+      "tip": "NO",
+      "bosta": 1,
+      "basili": 0
+    }
+  }
+}

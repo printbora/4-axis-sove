@@ -1,0 +1,11 @@
+--- ../indirilen/grbl-Mega-5X/grbl/settings.h	2026-11-22 03:16:48.969571953 +0300
++++ grbl/settings.h	2026-12-11 17:15:33.161332160 +0300
+@@ -69,7 +69,7 @@
+ #define EEPROM_ADDR_GLOBAL         1U
+ #define EEPROM_ADDR_PARAMETERS     512U
+ #define EEPROM_ADDR_STARTUP_BLOCK  768U
+-#define EEPROM_ADDR_BUILD_INFO     942U
++#define EEPROM_ADDR_BUILD_INFO     1300U // SOVE: 942 idi — başlangıç satırları (768 + 2×(LINE_BUFFER_SIZE 256+1) = 1282) ile çakışıyor, $I onları bozuyordu
+ 
+ // Define EEPROM address indexing for coordinate parameters
+ #define N_COORDINATE_SYSTEM 6  // Number of supported work coordinate systems (from index 1)

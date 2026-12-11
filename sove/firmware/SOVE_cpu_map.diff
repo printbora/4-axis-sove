@@ -1,0 +1,106 @@
+--- ../indirilen/grbl-Mega-5X/grbl/cpu_map.h	2026-11-22 03:16:48.967571921 +0300
++++ grbl/cpu_map.h	2026-12-11 17:00:03.756872600 +0300
+@@ -197,6 +197,103 @@
+   #define MAX_LIMIT_PORT(i) _PORT(MAX_LIMIT_PORT_##i)
+   #define MAX_LIMIT_PIN(i) _PIN(MAX_LIMIT_PORT_##i)
+ 
++  // ---------------------------------------------------------------------------------------------
++  // SOVE (2026-12-11): 4 bağımsız eksen. Eksen sırası = GRBL eksen numarası = $10x/$11x/$12x/$13x.
++  //   eksen 0 'X' = X1 → Y sürücüsü  (STEP A6, DIR A7, EN A2)   · stopper D2  (X-max soketi) NC
++  //   eksen 1 'Z' = Z1 → E0 sürücüsü (STEP D26, DIR D28, EN D24) · stopper D15 (Y-max soketi) NO
++  //   eksen 2 'U' = X2 → X sürücüsü  (STEP A0, DIR A1, EN D38)   · stopper D3  (X-min soketi) NO
++  //   eksen 3 'W' = Z2 → Z sürücüsü  (STEP D46, DIR D48, EN A8)  · stopper D14 (Y-min soketi) NO
++  // Her eksenin tek stopper'ı "min" pinine bağlandı; "max" pinleri boş yedek (pull-up → hep serbest):
++  //   X1 max = D18 (Z-min soketi), Z1 max = D19 (Z-max soketi), X2 max = D42, Z2 max = D40 (AUX2).
++  //   ⚠ Z-min/Z-max soketine anahtar takılırsa X1/Z1'in ikinci limiti olarak çalışır.
++  // Kaynak: ../../stopper_test/stoppers.json (stopper_tani.py ile ölçüldü).
++  // ---------------------------------------------------------------------------------------------
++  #undef STEP_PORT_0
++  #undef STEP_PORT_1
++  #undef STEP_PORT_2
++  #undef STEP_PORT_3
++  #undef STEP_BIT_0
++  #undef STEP_BIT_1
++  #undef STEP_BIT_2
++  #undef STEP_BIT_3
++  #define STEP_PORT_0 F  // X1: Y sürücüsü STEP A6
++  #define STEP_BIT_0  6
++  #define STEP_PORT_1 A  // Z1: E0 sürücüsü STEP D26
++  #define STEP_BIT_1  4
++  #define STEP_PORT_2 F  // X2: X sürücüsü STEP A0
++  #define STEP_BIT_2  0
++  #define STEP_PORT_3 L  // Z2: Z sürücüsü STEP D46
++  #define STEP_BIT_3  3
++
++  #undef DIRECTION_PORT_0
++  #undef DIRECTION_PORT_1
++  #undef DIRECTION_PORT_2
++  #undef DIRECTION_PORT_3
++  #undef DIRECTION_BIT_0
++  #undef DIRECTION_BIT_1
++  #undef DIRECTION_BIT_2
++  #undef DIRECTION_BIT_3
++  #define DIRECTION_PORT_0 F  // X1: DIR A7
++  #define DIRECTION_BIT_0  7
++  #define DIRECTION_PORT_1 A  // Z1: DIR D28
++  #define DIRECTION_BIT_1  6
++  #define DIRECTION_PORT_2 F  // X2: DIR A1
++  #define DIRECTION_BIT_2  1
++  #define DIRECTION_PORT_3 L  // Z2: DIR D48
++  #define DIRECTION_BIT_3  1
++
++  #undef STEPPER_DISABLE_PORT_0
++  #undef STEPPER_DISABLE_PORT_1
++  #undef STEPPER_DISABLE_PORT_2
++  #undef STEPPER_DISABLE_PORT_3
++  #undef STEPPER_DISABLE_BIT_0
++  #undef STEPPER_DISABLE_BIT_1
++  #undef STEPPER_DISABLE_BIT_2
++  #undef STEPPER_DISABLE_BIT_3
++  #define STEPPER_DISABLE_PORT_0 F  // X1: EN A2
++  #define STEPPER_DISABLE_BIT_0  2
++  #define STEPPER_DISABLE_PORT_1 A  // Z1: EN D24
++  #define STEPPER_DISABLE_BIT_1  2
++  #define STEPPER_DISABLE_PORT_2 D  // X2: EN D38
++  #define STEPPER_DISABLE_BIT_2  7
++  #define STEPPER_DISABLE_PORT_3 K  // Z2: EN A8
++  #define STEPPER_DISABLE_BIT_3  0
++
++  #undef MIN_LIMIT_PORT_0
++  #undef MIN_LIMIT_PORT_1
++  #undef MIN_LIMIT_PORT_2
++  #undef MIN_LIMIT_PORT_3
++  #undef MIN_LIMIT_BIT_0
++  #undef MIN_LIMIT_BIT_1
++  #undef MIN_LIMIT_BIT_2
++  #undef MIN_LIMIT_BIT_3
++  #define MIN_LIMIT_PORT_0 E  // X1: D2  (PE4) NC
++  #define MIN_LIMIT_BIT_0  4
++  #define MIN_LIMIT_PORT_1 J  // Z1: D15 (PJ0) NO
++  #define MIN_LIMIT_BIT_1  0
++  #define MIN_LIMIT_PORT_2 E  // X2: D3  (PE5) NO
++  #define MIN_LIMIT_BIT_2  5
++  #define MIN_LIMIT_PORT_3 J  // Z2: D14 (PJ1) NO
++  #define MIN_LIMIT_BIT_3  1
++
++  #undef MAX_LIMIT_PORT_0
++  #undef MAX_LIMIT_PORT_1
++  #undef MAX_LIMIT_PORT_2
++  #undef MAX_LIMIT_PORT_3
++  #undef MAX_LIMIT_BIT_0
++  #undef MAX_LIMIT_BIT_1
++  #undef MAX_LIMIT_BIT_2
++  #undef MAX_LIMIT_BIT_3
++  #define MAX_LIMIT_PORT_0 D  // yedek D18 (PD3)
++  #define MAX_LIMIT_BIT_0  3
++  #define MAX_LIMIT_PORT_1 D  // yedek D19 (PD2)
++  #define MAX_LIMIT_BIT_1  2
++  #define MAX_LIMIT_PORT_2 L  // yedek D42 (PL7)
++  #define MAX_LIMIT_BIT_2  7
++  #define MAX_LIMIT_PORT_3 G  // yedek D40 (PG1)
++  #define MAX_LIMIT_BIT_3  1
++  // --------------------------------------------- SOVE sonu ------------------------------------
++
+   // Enable Hardware limit support for RAMPS without using interrupt...
+   // Warning! bouncing switches can cause a state check like this to misread the pin.
+   // When hard limits are triggered, they should be 100% reliable.

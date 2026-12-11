@@ -1,0 +1,14 @@
+# Ubuntu paketlerinden açılmış AVR araç zinciri (153 MB) — README'de nasıl kurulacağı yazıyor
+sove/araclar/
+# grbl-Mega-5X'in dokunulmamış kopyası — kaynak: https://github.com/fra589/grbl-Mega-5X (commit baaa1be)
+sove/indirilen/
+# Eski Marlin firmware dökümleri (üreticinin derlemesi) — yalnız yerel yedek
+marlin119_*.hex
+# derleme çıktıları
+sove/firmware/build/
+sove/firmware/.github/
+*.o
+*.d
+*.elf
+__pycache__/
+*.pyc

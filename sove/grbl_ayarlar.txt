@@ -1,0 +1,25 @@
+; SÖVE makinesi — GRBL ayarları · 4 bağımsız eksen (2026-12-11)
+; Eksen sırası (GRBL no): 0=X (X1, Y sürücüsü) · 1=Z (Z1, E0) · 2=U (X2, X sürücüsü) · 3=W (Z2, Z sürücüsü)
+; ⚠ adım/mm, hız ve ivme ESKİ 3 eksen değerlerinden kopya — step motorları ayarlanırken DOĞRULANACAK
+; Eski 3 eksen ayarları: firmware/yedek_3eksen/grbl_ayarlar.txt
+$1=255        ; motorlar boştayken de kilitli kalsın (konum kaybolmasın)
+$3=11         ; yön ters çevirme: X1 (bit0=1) + Z1 (bit1=2) + Z2 (bit3=8) — 2026-12-11 kullanıcı gözlemi
+$13=0         ; birim mm (panel cm'yi kendisi çevirir)
+$100=160      ; X1 adım/mm
+$101=400      ; Z1 adım/mm
+$102=160      ; X2 adım/mm
+$103=400      ; Z2 adım/mm
+$110=3000     ; X1 azami hız mm/dk
+$111=600      ; Z1 azami hız mm/dk
+$112=3000     ; X2 azami hız mm/dk
+$113=600      ; Z2 azami hız mm/dk
+$120=200      ; X1 ivme mm/sn²
+$121=50       ; Z1 ivme mm/sn²
+$122=200      ; X2 ivme mm/sn²
+$123=50       ; Z2 ivme mm/sn²
+$20=0         ; yazılımsal sınırlar KAPALI (eksen boyları ölçülene kadar)
+$21=0         ; donanım limitleri KAPALI (motor yönleri doğrulanana kadar)
+$22=0         ; homing KAPALI (yönler doğrulanana kadar) → açılışta alarm yok
+$30=100       ; S100 = telin tam gücü (S = yüzde)
+$31=0         ; asgari güç
+$32=0         ; lazer modu KAPALI: tel G0'da da sıcak kalır

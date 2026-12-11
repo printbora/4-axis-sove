@@ -1,0 +1,20 @@
+; SÖVE makinesi — GRBL başlangıç ayarları (2026-11-22)
+; ⚠ adım/mm değerleri eski Marlin ölçümünden (160/160/400) — cetvelle DOĞRULANACAK
+$1=255        ; motorlar boştayken de kilitli kalsın (konum kaybolmasın)
+$13=0         ; birim mm (panel cm'yi kendisi çevirir)
+$100=160      ; X adım/mm
+$101=160      ; Y adım/mm
+$102=400      ; Z adım/mm (iki motor tek sürücüde)
+$110=3000     ; X azami hız mm/dk (50 mm/sn)
+$111=3000     ; Y azami hız mm/dk
+$112=600      ; Z azami hız mm/dk (10 mm/sn)
+$120=200      ; X ivme mm/sn²
+$121=200      ; Y ivme mm/sn²
+$122=50       ; Z ivme mm/sn²
+$20=0         ; yazılımsal sınırlar KAPALI (eksen boyları ölçülene kadar)
+$21=0         ; donanım limitleri KAPALI (anahtarlar doğrulanana kadar)
+$22=0         ; homing KAPALI (yönler doğrulanana kadar) → açılışta alarm yok
+$23=2         ; homing yönü: X eksi (min), Y artı (max), Z eksi (min)
+$30=100       ; S100 = telin tam gücü (S = yüzde)
+$31=0         ; asgari güç
+$32=0         ; lazer modu KAPALI: tel G0'da da sıcak kalır
