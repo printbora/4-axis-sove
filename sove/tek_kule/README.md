@@ -1,5 +1,7 @@
 # V1C Tek kule • Windows saha provası
 
+[STL, çok parçalı CAM ve zımpara haritası](CAM.md) için depo kökündeki **Sove-CAM.cmd** dosyasını başlatın veya çevrimdışı panelde **STL / Parçalı kesim** düğmesini seçin.
+
 Bu dal, 7cbb3d5 sürümündeki dört bağımsız eksenli SÖVE GRBL kartını iki motorlu tek kulede denemek içindir. Orijinal firmware, panel ve ayar dosyaları korunur. Bilgisayar motor dönüşümünü bir kez yapar. Karta yazılım yüklenmez, EEPROM'a ayar veya sıfır yazılmaz. İkinci kuleye hareket komutu üretilmez. Kartın diğer sürücüleri ortak etkinleştirme davranışı gösterebilir. İkinci kulenin mekanik durumunu ayrıca kontrol edin.
 
 ## Windows'ta açılış

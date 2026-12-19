@@ -99,7 +99,8 @@ def bounds(x,z,known):
           else max(abs(x),abs(z))<=30.0001, "Yazılım çalışma alanı dışında")
 
 class Link:
-    def __init__(self,port,log,stop):
+    def __init__(self,port,log,stop,pause=None):
+        self.pause=pause
         self.port,self.log,self.stop=port,log,stop
 
     def line(self,end):
@@ -160,7 +161,7 @@ class Link:
         self.request(cmd)
         t=time.monotonic()+8
         while time.monotonic()<t:
-            time.sleep(.045)
+            (self.pause or time.sleep)(.045)
             state,now,pos=self.read()
             check(not now-pins,"Limit teması. Hareket iptal edildi")
             pins=now

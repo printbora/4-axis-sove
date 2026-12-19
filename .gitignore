@@ -12,3 +12,4 @@ sove/firmware/.github/
 *.elf
 __pycache__/
 *.pyc
+/sove/tek_kule/isler/

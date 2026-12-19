@@ -56,6 +56,8 @@ class Panel:
         ttk.Button(port,text="Yenile",command=self.refresh).pack(side="left",padx=6)
         self.connectbtn=ttk.Button(port,text="Karta bağlan",command=self.connect)
         self.connectbtn.pack(side="left")
+        self.cam_btn=ttk.Button(port,text="STL / Parçalı kesim",command=self.show_cam)
+        self.cam_btn.pack(side="left",padx=6)
         self.pinlabel=ttk.Label(port)
         self.pinlabel.pack(side="right")
         row=ttk.Frame(main)
@@ -122,6 +124,14 @@ class Panel:
         self.reset()
         root.after(40,self.tick)
 
+    def show_cam(self):
+        if not self.demo or self.busy:return
+        try:
+            from cam import launch
+            launch(self.root)
+        except ImportError:
+            messagebox.showerror("Söve CAM","CAM bağımlılıklarını yüklemek için Sove-CAM.cmd dosyasını çalıştırın.")
+
     def export(self):
         if self.busy:return
         name=filedialog.asksaveasfilename(
@@ -179,6 +189,7 @@ class Panel:
             b.configure(state="disabled" if self.busy else "normal")
         self.k.configure(state="disabled" if self.busy else "readonly")
         self.connectbtn.configure(state="disabled" if self.busy or not self.demo else "normal")
+        self.cam_btn.configure(state="disabled" if self.busy or not self.demo else "normal")
         self.draw()
 
     def reset(self):
