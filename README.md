@@ -1,5 +1,7 @@
 # 4-axis SÖVE · 4 eksenli sıcak tel CNC
 
+> **V1C tek kule saha dalı** • Windows’ta [Tek-Kule.cmd](Tek-Kule.cmd) ile başlayın. [Kurulum ve kontrol sırası](sove/tek_kule/README.md). Aşağıdaki dört eksenli panel ana makineye aittir. Tek kulede yalnız yeni paneli kullanın.
+
 Eski bir 3D yazıcının kartı (**MKS GEN L V1.0**, ATmega2560) önce Marlin ile incelendi, sonra
 **GRBL (grbl-Mega-5X)** ile 4 bağımsız eksenli bir **sıcak tel köpük kesiciye (SÖVE)** dönüştürüldü.
 
