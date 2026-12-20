@@ -239,9 +239,14 @@ class Cam:
             from replay import run
             report=run(folder)
             errors=", ".join(map(str,report["blocked"])) or "yok"
+            new_errors=", ".join(map(str,report["blocked_v1d"])) or "yok"
             msg=(f"{len(report['passes'])} geçiş • {report['targets']} hedef • {report['jogs']} sanal hareket\n"
                  f"En uzun tel {report['max_wire']:.2f} mm\n"
-                 f"K01 Ø2 × 7 mm için açı aşımı olan geçişler   {errors}\n"
+                 f"Gereken ek tel {report['max_wire']-report['gap']:.2f} mm (ısıl değişim hariç)\n"
+                 f"Ø0,40 mm tel • V1C göz çakışması   {errors}\n"
+                 f"V1D merkezli göz çakışması   {new_errors}\n"
+                 f"V1D ideal en az pay {min(report['eye_mm']['V1D']):.3f} mm\n"
+                 f"F ile nominal süre {report['motion_s']/60:.1f} dk (parklar arası)\n"
                  "160 darbe/mm varsayımı. Yerel geometri provası. Karta gönderilmedi.")
             messagebox.showinfo("Sanal kart • K01 sınaması",msg,parent=self.win)
         except Exception as exc:

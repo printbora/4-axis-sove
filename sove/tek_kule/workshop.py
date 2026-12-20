@@ -94,10 +94,15 @@ def export_job(data,folder,title,rotation,progress=lambda s:None):
     steps=list(sequence(data))
     notes=data["notes"].copy()
     parts=data["parts"]
-    limit=[op.index for op in data["tasks"]
-           if np.linalg.norm(op.code[:,:2]-op.code[:,2:],axis=1).max()*7>2*cfg.towers]
-    if limit:
-        notes.insert(0,"K01 sabit göz sınırını aşan geçişler • "+", ".join(map(str,limit))+". Fiziksel hareketi başlatmayın.")
+    from replay import eye_margin
+    for version in ("V1C","V1D"):
+        limit=[op.index for op in data["tasks"]
+               if eye_margin(np.linalg.norm(op.code[:,:2]-op.code[:,2:],axis=1).max()/cfg.towers,version)<=0]
+        if limit:
+            notes.insert(0,f"{version} K01, Ø0,40 mm tel için sorunlu geçişler • "+", ".join(map(str,limit))+".")
+    notes.insert(0,"Yalnız sanal prova. Isıl kanal ve yay kuvveti sahada ölçülmelidir.")
+    if cfg.kerf<.4:
+        notes.insert(0,"Ø0,40 mm tel için kanal yetersiz. Telin kendisi modele girebilir.")
     for sub in ("01_XZUW","02_XZ_prova","Harita"):
         (base/sub).mkdir()
     if parts:

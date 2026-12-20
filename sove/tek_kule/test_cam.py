@@ -65,6 +65,34 @@ class CamTest(unittest.TestCase):
             f.write_text(alt)
             with self.assertRaises(ValueError):parse(f,True)
 
+    def test_v1d_park_and_feed(self):
+        import numpy as np
+        from geometry import Setup,TRAVEL
+        from stock import block_plan
+        from workshop import export_job
+        from replay import run,eye_margin
+        job=block_plan(self.t,Setup(kerf=.4),130,True)
+        for task in job["tasks"]:
+            self.assertTrue(np.all(task.code>=10))
+            self.assertTrue(np.all(task.code<=np.tile(TRAVEL-10,2)))
+            self.assertGreater(math.dist(task.code[0,:2],TRAVEL/2),math.sqrt(3)*65+2.99)
+        self.assertLess(eye_margin(.52,"V1C"),0)
+        self.assertGreater(eye_margin(.52,"V1D"),.59)
+        base,_=export_job(job,self.p,"Test",np.eye(3))
+        report=run(base)
+        self.assertFalse(report["blocked_v1d"])
+        self.assertGreater(report["motion_s"],0)
+        for sub,name in (("01_XZUW","001_XZUW.nc"),("02_XZ_prova","001_XZ.nc")):
+            f=base/sub/name
+            old=f.read_text()
+            f.write_text(old.replace("F60.000","F59.000",1))
+            with self.assertRaisesRegex(ValueError,"F değeri"):run(base)
+            f.write_text(old)
+
+        f=base/"01_XZUW/001_XZUW.nc"
+        f.write_text(f.read_text().replace("gap 600.000","gap 750.000"))
+        with self.assertRaisesRegex(ValueError,"kule aralığı"):run(base)
+
     def test_pose_and_controls(self):
         import cam
         import numpy as np

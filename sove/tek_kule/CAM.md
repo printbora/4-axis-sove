@@ -16,8 +16,10 @@ Her plan yeni bir klasörde saklanır. **Operatör adımları** ekranında yakla
 
 - Operator.html, Plan.json ve Harita klasöründe kurulum, kapalı yol, yaklaşma, dönüş ve PNG çizimleri bulunur.
 - 01_XZUW iki kulenin mantıksal koordinatlarıdır. 02_XZ_prova aynı hedeflerin yalnız ilk kuleye izdüşümüdür. Birbirine alternatif iki temsildir. Ham dosyaları bağımsız motorlu GRBL'ye göndermeyin. M5 ile ısıtma kapalıdır. Başlangıç konumuna otomatik güvenli taşıma varsayılmaz.
-- G-code klasörünü sına ile bu panelin ürettiği klasörü seçin. Sanal GRBL panelin gerçek dönüşüm ve hareket işlevlerini kullanır. Her iki kulenin kopyası için 160 gerçek darbe/mm ve stok 160/400 ölçeği varsayılır. Geometrik hedefler 2 mm'yi geçmeyen adımlara ayrılır. İkinci kule ayrı bir simülasyondur. Kartın dört eksen firmware'i değiştirilmez. Zamanlama, gerçek F, ivme, tork ve adım kaybı modellenmez. Park noktası baştan biliniyor varsayılır. Gerçek tek kule panelinin ±30 mm göreli sınırı bu uzun yol simülasyonuna uygulanmaz.
-- Göz sınaması, V1C K01'in 7 mm uzunluğundaki Ø2 mm dar geçidini temel alır. Başlangıç konumundan bağımsız olarak, yanal değişim 2 mm'yi geçerse sıfır çaplı düz bir tel bile sabit boğazı geçemez. Daha küçük açılar için de montaj, gerçek tel çapı ve tel yolu kontrol edilmelidir.
+- Panelde G-code klasörünü sınarken her iki kule ayrı sanal kartlarda denenir. Dönüşümde 160 darbe/mm ve stok eksenlerde 160/400 ölçeği varsayılır. Yazılımdaki en fazla 2 mm'lik jog, park noktasından başlar. Bu deneme tek kule panelindeki ±30 mm göreli sınırı ve kartın dört eksen yazılımını değiştirmez. İki kartın fiziksel senkronizasyonu, ivme, tork ve adım kaybı doğrulanmaz.
+- F değeri her iki dosyada da plandaki hızla karşılaştırılır. XZUW için 4 boyutlu yol uzunluğu ve F kullanılarak nominal süre hesaplanır. Karta jog gönderilmez. İlk parka ulaşma, malzemeyi çevirme ve ivmelenme bu süreye girmez.
+- V1D küp planında her uçta 10 mm prova payı, köşeler dönerken merkezi çevreleyen kürenin dışında park ve kanalın yarısına ek 0,040 mm geometrik pay vardır. Kanal sıfırsa tel merkezi sınanır. Ø0,40 mm yalnızca soğuk tel çapıdır. Isıl kanalı numuneden ölçün.
+- K01 denetimi Ø0,40 mm tel için V1C Ø2 × 7 mm düz boğazı ve V1D Ø2,10 mm radyüslü boğazı ayrı gösterir. Merkezden geçen doğrusal tel varsayılır. Gözde kayma, gerçek yay, fikstür ve makara montajı ayrıca sınanmalıdır.
 
 ## Zımpara haritaları
 

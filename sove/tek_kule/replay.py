@@ -8,7 +8,16 @@ from threading import Event
 from corexy import Drive,Link,bounds,check,segments
 
 
-def parse(path,dual):
+def eye_margin(slope, version):
+    """Centred wire radius 0.2, mm. V1C straight throat or V1D radiused throat."""
+    cosine=1/math.hypot(1,slope)
+    if version=="V1C":
+        return (1-3.5*slope)*cosine-.2
+    check(version=="V1D","Bilinmeyen göz")
+    return 2.25*cosine-1.2-.2-.002
+
+
+def parse(path,dual,expected=None,rates=None):
     axes="XZUWF" if dual else "XZF"
     pts=[]
     state=0
@@ -29,6 +38,14 @@ def parse(path,dual):
             *xy,f=[float(v[1:]) for v in p[1:]]
             check(.01<=f<=850,"Hız sınırı")
             for x,z in zip(xy[::2],xy[1::2]):bounds(x,z,True)
+            if expected is not None:
+                nominal=expected
+                if dual and pts:
+                    a,b=(math.dist(xy[j:j+2],pts[-1][j:j+2]) for j in (0,2))
+                    check(max(a,b)>0,"Yinelenen hedef")
+                    nominal*=math.hypot(a,b)/max(a,b)
+                check(abs(f-nominal)<=.000501,f"{path.name} satır {n} F değeri planla uyuşmuyor")
+            if rates is not None:rates.append(f)
             pts.append(xy)
     check(state==3 and len(pts)>=4 and pts[0]==pts[-1],f"{path.name} park eksik")
     return pts
@@ -61,16 +78,34 @@ def run(folder,save=None,k=160):
     check(0<len(rows)<2000,"Plan boyutu geçersiz")
     gap=float(meta["settings"]["towers"])
     check(0<gap<=5000,"Geçersiz açıklık")
+    speed=float(meta["settings"]["feed"])
+    check(1<=speed<=600,"Plan hızı geçersiz")
+    kerf=float(meta["settings"]["kerf"])
+    check(0<=kerf<=5,"Plan kanalı geçersiz")
     data=[]
     pulses=[]
     for num,st in enumerate(rows,1):
         check(st["num"]==num,"Sıralama uyuşmuyor")
-        dual=parse(folder/"01_XZUW"/f"{num:03d}_XZUW.nc",True)
-        single=parse(folder/"02_XZ_prova"/f"{num:03d}_XZ.nc",False)
+        for sub,axes in (("01_XZUW","XZUW"),("02_XZ_prova","XZ")):
+            src=folder/sub/f"{num:03d}_{axes}.nc"
+            hdr=f"; Operation {num} | {axes} | gap {gap:.3f} | kerf {kerf:.3f}"
+            check(hdr in src.read_text(encoding="ascii").splitlines(),
+                  f"{src.name} geçiş, kule aralığı veya kanal plandan farklı")
+        rates=[]
+        dual=parse(folder/"01_XZUW"/f"{num:03d}_XZUW.nc",True,speed,rates)
+        single=parse(folder/"02_XZ_prova"/f"{num:03d}_XZ.nc",False,speed)
+        durations=[60*math.dist(a,b)/f for a,b,f in zip(dual,dual[1:],rates[1:])]
         uniq=[]
         for p in dual:
             if not uniq or uniq[-1]!=p[:2]:uniq.append(p[:2])
         check(uniq==single,"İlk kule ve çift kule izi farklı")
+        if not meta["layers"]:
+            check(dual[0][:2]==dual[0][2:] and (not data or data[-1]["raw"][-1]==dual[0]),
+                  "Küp parkı kuleler veya geçişler arasında farklı")
+            check(len(dual)>=8 and dual[1]==dual[-2] and dual[2]==dual[-3],
+                  "Küp giriş veya dönüş izi uyuşmuyor")
+            check(all(abs((v[j+2]-v[j])-(dual[1][j+2]-dual[1][j]))<.00003
+                      for v in dual[1:-1] for j in (0,1)), "Geçişte tel eğimi değişiyor")
         tracks=[]
         errs=[]
         for side,s in enumerate(((160,400),(160,400))):
@@ -97,7 +132,8 @@ def run(folder,save=None,k=160):
         actual=[x+y for x,y in zip(*tracks)]
         length=max(math.hypot(gap,x-u,z-w) for x,z,u,w in actual)
         data.append(dict(index=num,pose=st["pose"],action=st["action"],points=actual,raw=dual,
-                         max_error=max(errs),max_wire=length,stock=st["stock"]))
+                         max_error=max(errs),max_wire=length,stock=st["stock"],
+                         segment_seconds=durations,feed=rates))
     allpts=[p for track in data for p in track["points"]]
     report=dict(title=meta["title"],gap=gap,rotation=meta["rotation"],passes=data,
                 steps_per_mm=k,jogs=len(pulses),targets=len(allpts),
@@ -105,8 +141,11 @@ def run(folder,save=None,k=160):
                 peak_error=max(t["max_error"] for t in data),
                 max_wire=max(t["max_wire"] for t in data),
                 turns=[t["index"] for t in data if "çevir ve" in t["action"]])
-    report["blocked"]=[t["index"] for t in data
-                       if 7*math.sqrt(max(0.,(t["max_wire"]/gap)**2-1))>2]
+    report["motion_s"]=sum(sum(t["segment_seconds"]) for t in data)
+    report["eye_mm"]={v:[eye_margin(math.sqrt(max(0.,(t["max_wire"]/gap)**2-1)),v)
+                          for t in data] for v in ("V1C","V1D")}
+    report["blocked"]=[i+1 for i,x in enumerate(report["eye_mm"]["V1C"]) if x<=0]
+    report["blocked_v1d"]=[i+1 for i,x in enumerate(report["eye_mm"]["V1D"]) if x<=0]
     if save:
         out=Path(save)
         out.mkdir(exist_ok=True,parents=True)

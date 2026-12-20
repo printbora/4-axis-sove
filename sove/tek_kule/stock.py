@@ -8,6 +8,8 @@ from geometry import TRAVEL, AXES, require, within, project, loops
 
 CENTER = TRAVEL/2
 CLEAR = 3.
+RESERVE = 10.  # V1D dry-run allowance at each physical travel limit, mm
+ROUNDING = .040  # Includes quantization, contour simplification and skew projection
 # Rows are horizontal (+left), vertical (+up), depth (+towards tower 2).
 BASE = np.array([[1.,0,0],[0,0,1],[0,1,0]])
 ROT = [np.eye(3), np.array([[0,0,-1],[0,1,0],[1,0,0]]),
@@ -129,7 +131,7 @@ def make_sweep(oriented, local, norm, slope, cfg, blank, matrix, prev):
     inv = np.linalg.inv(stretch)
     h = Polygon(np.asarray(hull.exterior.coords)@inv)
     # A small geometric guard covers projection rounding and contour simplification.
-    path = h.buffer(cfg.kerf/2+.006,join_style="mitre").simplify(.002)
+    path = h.buffer(cfg.kerf/2+ROUNDING,join_style="mitre").simplify(.002)
     require(path.geom_type=="Polygon" and len(path.interiors)==0, "İzdüşümde erişilemeyen kontur var.")
     cut = path.buffer(-cfg.kerf/2,quad_segs=16) if cfg.kerf else path
     require(cut.geom_type=="Polygon" and cut.buffer(.0005).covers(h),
@@ -149,9 +151,14 @@ def make_sweep(oriented, local, norm, slope, cfg, blank, matrix, prev):
     lead = contour[0].copy()
     edge = min(-blank[0]/2-margin, ring[0,0]-CLEAR)
     lead[[0,2]] = CENTER[0]+edge+np.array([-1,1])*cfg.towers*slope[0]/2
-    park = np.tile(CENTER-blank[:2]/2-CLEAR,2)
+    # During re-indexing even a corner of the centred cube must clear the wire.
+    park_offset = blank[:2]/2+CLEAR
+    turn = np.linalg.norm(blank)/2+CLEAR
+    park_offset[0] = max(park_offset[0], math.sqrt(max(0.,turn**2-park_offset[1]**2)))
+    park = np.tile(np.floor((CENTER-park_offset)*40)/40,2)
     code = np.vstack([park,lead,contour,lead,park])
-    require(within(code), "Açılı geçişte kulelerden biri 500 × 240 mm dışına çıkıyor.")
+    require(within(code) and np.all(code>=RESERVE) and np.all(code<=np.tile(TRAVEL-RESERVE,2)),
+            "Küp geçişinde eksen uçlarında 10 mm prova payı kalmıyor.")
     # Prove the entry line in projected coordinates never enters the protected polygon.
     approach = LineString([(edge,ring[0,1]),tuple(ring[0])])
     require(approach.distance(hull) >= cfg.kerf/2-.0001, "Giriş, korunacak yüzeye fazla yakın.")
@@ -169,7 +176,9 @@ def slopes(norm,areas,blank,cfg):
     yield np.zeros(2)
     if cfg.parallel:return
     # Choose slopes parallel to high-area target faces. Limit both tower excursions.
-    cap = np.maximum(0,(TRAVEL-blank[:2]-12)/(cfg.towers+blank[2]))
+    cap = np.maximum(0,(TRAVEL-blank[:2]-2*(CLEAR+RESERVE+.05))/(cfg.towers+blank[2]))
+    # The V1D review only covers moderate tilt. Keep rods clear even at shorter spans.
+    cap = np.minimum(cap, [0.52, 0.175])
     scores = {}
     for axis in (0,1):
         ok = abs(norm[:,axis])>1e-5
